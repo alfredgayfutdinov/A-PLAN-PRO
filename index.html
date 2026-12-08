@@ -3027,7 +3027,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${filePrefix}_${roundedKm}km.png`;
+        a.download = `${filePrefix.replace(/A4/g, formatMode.startsWith('a3_') ? 'A3' : 'A4')}_${roundedKm}km.png`;
         a.click();
         URL.revokeObjectURL(url);
         showToast(`${orientLabel} • ${roundedKm} км сохранён как PNG`, true);
@@ -3254,7 +3254,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = (currentFileName || 'trassa').replace(/\.[^.]+$/, '') + '_plan_A4_50m.png';
+        a.download = (currentFileName || 'trassa').replace(/\.[^.]+$/, '') + (formatMode.startsWith('a3_') ? '_plan_A3_50m.png' : '_plan_A4_50m.png');
         a.click();
         URL.revokeObjectURL(url);
         showToast(`${orientLabel} (+50 м) сохранён как PNG`, true);
