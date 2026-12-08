@@ -644,6 +644,32 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.warn { border-color: var(--warn); box-shadow: 0 8px 30px rgba(0,0,0,0.55), 0 0 18px rgba(250,204,21,0.25); }
 
+    .mleader-edit-overlay {
+      position: fixed; inset: 0; z-index: 3000;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(5px);
+    }
+    .mleader-edit-overlay.open { display: flex; }
+    .mleader-edit-dialog {
+      width: min(520px, 100%); background: #25292c;
+      border: 1px solid rgba(217, 173, 91, 0.55);
+      border-radius: 12px; padding: 18px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.55);
+    }
+    .mleader-edit-title { color: #e8bd70; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    .mleader-edit-dialog textarea {
+      display: block; width: 100%; min-height: 150px; resize: vertical;
+      padding: 10px 12px; border-radius: 8px;
+      border: 1px solid rgba(176,183,190,.28);
+      background: #191c1f; color: #edf0f2;
+      font: 13px/1.45 'Segoe UI', system-ui, sans-serif;
+      outline: none;
+    }
+    .mleader-edit-dialog textarea:focus { border-color: #d9ad5b; }
+    .mleader-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .mleader-edit-actions .btn { min-width: 100px; }
+
     .leaflet-bar {
       border: 1px solid var(--border) !important;
       border-radius: 10px !important;
@@ -1070,6 +1096,16 @@
 <div id="map"></div>
 <div id="mobileBackdrop" class="mobile-backdrop"></div>
 <div id="toast" class="toast"></div>
+<div id="mleaderEditOverlay" class="mleader-edit-overlay" aria-hidden="true">
+  <div class="mleader-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="mleaderEditTitle">
+    <div id="mleaderEditTitle" class="mleader-edit-title">Редактирование выноски</div>
+    <textarea id="mleaderEditText" spellcheck="false" aria-label="Текст выноски"></textarea>
+    <div class="mleader-edit-actions">
+      <button type="button" class="btn" id="mleaderEditCancel">Отмена</button>
+      <button type="button" class="btn btn-primary" id="mleaderEditSave">Сохранить</button>
+    </div>
+  </div>
+</div>
 
 <button class="toggle-btn" id="toggleSidebar" title="Свернуть / развернуть панель">◀</button>
 
@@ -1404,6 +1440,53 @@
   function escapeHtml(s) {
     return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+
+  let activeMleaderEdit = null;
+
+  function closeMleaderEditor() {
+    const overlay = document.getElementById('mleaderEditOverlay');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    activeMleaderEdit = null;
+  }
+
+  function openMleaderEditor(ent, geomObj, marker, entColor) {
+    const overlay = document.getElementById('mleaderEditOverlay');
+    const textarea = document.getElementById('mleaderEditText');
+    activeMleaderEdit = { ent, geomObj, marker, entColor };
+    textarea.value = ent.label || '';
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => { textarea.focus(); textarea.setSelectionRange(textarea.value.length, textarea.value.length); });
+  }
+
+  document.getElementById('mleaderEditCancel').addEventListener('click', closeMleaderEditor);
+  document.getElementById('mleaderEditOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'mleaderEditOverlay') closeMleaderEditor();
+  });
+  document.getElementById('mleaderEditSave').addEventListener('click', () => {
+    if (!activeMleaderEdit) return;
+    const { ent, geomObj, marker, entColor } = activeMleaderEdit;
+    const value = document.getElementById('mleaderEditText').value;
+    ent.label = value;
+    geomObj.label = value;
+    const textHtml = escapeHtml(value || 'Выноска').replace(/\\n/g, '<br>');
+    marker.setIcon(L.divIcon({
+      className: 'mleader-icon',
+      html: `<div class="mleader-box" style="border-color:${entColor}; color:${entColor}" title="Двойной щелчок — редактировать; перетащите — переместить">${textHtml}</div>`,
+      iconSize: null,
+      iconAnchor: [0, 0]
+    }));
+    closeMleaderEditor();
+    showToast('Текст выноски обновлён');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeMleaderEdit) closeMleaderEditor();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && activeMleaderEdit) {
+      e.preventDefault();
+      document.getElementById('mleaderEditSave').click();
+    }
+  });
 
   function isMobileView() {
     return window.innerWidth <= 768;
@@ -2139,7 +2222,7 @@
         const textHtml = escapeHtml(ent.label || 'Выноска');
         const icon = L.divIcon({
           className: 'mleader-icon',
-          html: `<div class="mleader-box" style="border-color:${entColor}; color:${entColor}" title="Перетащите, чтобы сдвинуть выноску">${textHtml}</div>`,
+          html: `<div class="mleader-box" style="border-color:${entColor}; color:${entColor}" title="Двойной щелчок — редактировать; перетащите — переместить">${textHtml}</div>`,
           iconSize: null,
           iconAnchor: [0, 0]
         });
@@ -2149,6 +2232,13 @@
           geomObj.latlngs[geomObj.latlngs.length - 1] = [pos.lat, pos.lng];
           ent.dragLatLng = [pos.lat, pos.lng];
           if (leaderLine) leaderLine.setLatLngs(geomObj.latlngs);
+        });
+        marker.on('dblclick', (e) => {
+          if (e.originalEvent) {
+            L.DomEvent.stopPropagation(e.originalEvent);
+            L.DomEvent.preventDefault(e.originalEvent);
+          }
+          openMleaderEditor(ent, geomObj, marker, entColor);
         });
         return;
       }
