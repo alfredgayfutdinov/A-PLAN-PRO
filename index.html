@@ -2298,7 +2298,29 @@
             else map.removeLayer(layerGroups[lname]);
           }
         });
+        // Не пересоздаём DOM списка слоёв при движении внутри системной палитры:
+        // иначе input[type=color] уничтожается и окно выбора мгновенно закрывается.
         col.addEventListener('input', () => {
+          st.color = col.value;
+          st.override = true;
+          layerGroups[lname].eachLayer(layer => {
+            if (typeof layer.setStyle === 'function') {
+              const isFilled = layer instanceof L.Polygon;
+              layer.setStyle(isFilled
+                ? { color: st.color, fillColor: st.color }
+                : { color: st.color, fillColor: st.color });
+            }
+            if (layer instanceof L.Marker) {
+              const label = layer.getElement()?.querySelector('.mleader-box');
+              if (label) {
+                label.style.color = st.color;
+                label.style.borderColor = st.color;
+              }
+            }
+          });
+        });
+        // Полную перерисовку выполняем только после завершения выбора цвета.
+        col.addEventListener('change', () => {
           st.color = col.value;
           st.override = true;
           renderAll(false);
