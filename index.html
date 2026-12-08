@@ -842,6 +842,227 @@
     }
     .picking-map-cursor, .picking-map-cursor * { cursor: crosshair !important; }
 
+  
+    /* ================================================================
+       ENGINEERING MINIMALISM — MATTE GRAPHITE / AMBER
+       Visual-only layer: coordinate and geodetic logic remain untouched.
+       ================================================================ */
+    :root {
+      --bg: #17191c;
+      --glass: rgba(30, 33, 37, 0.97);
+      --glass-strong: rgba(25, 28, 31, 0.98);
+      --glass-card: rgba(39, 43, 47, 0.88);
+      --border: rgba(191, 148, 72, 0.28);
+      --border-subtle: rgba(176, 183, 190, 0.14);
+      --accent: #d7a64a;
+      --accent-glow: rgba(215, 166, 74, 0.18);
+      --ok: #8eae9a;
+      --ok-glow: rgba(142, 174, 154, 0.16);
+      --violet: #b6a2cc;
+      --warn: #e0ad4f;
+      --err: #d87970;
+      --text: #e2e3e4;
+      --muted: #9da2a7;
+      --num: #f0f0ed;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #map { background: #17191c; }
+
+    .sidebar {
+      background: rgba(29, 32, 35, 0.97);
+      border: 1px solid rgba(176, 183, 190, 0.16);
+      border-radius: 10px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px) saturate(85%);
+      -webkit-backdrop-filter: blur(12px) saturate(85%);
+    }
+
+    .header {
+      background: #24272b;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .header h1 {
+      text-shadow: none;
+      letter-spacing: 0.015em;
+    }
+    .app-logo { filter: grayscale(0.35) saturate(0.65); }
+
+    .tabs-bar {
+      background: #202327;
+      border-bottom-color: var(--border-subtle);
+      gap: 5px;
+    }
+    .tab-btn, .subtab-btn {
+      background: #292d31;
+      border: 1px solid rgba(176, 183, 190, 0.14);
+      border-radius: 6px;
+      color: #aeb3b7;
+      box-shadow: none;
+    }
+    .tab-btn:hover, .subtab-btn:hover {
+      color: #f0f0ed;
+      border-color: rgba(215, 166, 74, 0.48);
+      background: #30343a;
+    }
+    .tab-btn.active {
+      background: rgba(215, 166, 74, 0.13);
+      border-color: var(--accent);
+      color: #f2c56f;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .subtab-btn.active {
+      background: rgba(215, 166, 74, 0.11);
+      border-color: rgba(215, 166, 74, 0.72);
+      color: #e8bd70;
+      box-shadow: inset 0 -2px 0 rgba(215, 166, 74, 0.7);
+    }
+
+    .section, .section-export {
+      border-color: var(--border-subtle);
+    }
+    .section-title { color: #c5a15e; opacity: 1; }
+    .section-export {
+      background: #25292d;
+      border: 1px solid rgba(215, 166, 74, 0.28);
+      box-shadow: none;
+    }
+    .section-export .section-title { color: #d8b36c; }
+
+    .dropzone {
+      background: #25292d;
+      border: 1px dashed rgba(215, 166, 74, 0.42);
+      border-radius: 7px;
+    }
+    .dropzone strong { color: #d9ad5b; }
+    .dropzone:hover, .dropzone.dragover {
+      background: rgba(215, 166, 74, 0.08);
+      border-color: var(--accent);
+      box-shadow: none;
+    }
+
+    .btn, .map-action-btn, .toggle-btn {
+      background: #292d31;
+      border: 1px solid rgba(176, 183, 190, 0.17);
+      border-radius: 6px;
+      color: #c9cdd0;
+      box-shadow: none;
+    }
+    .btn:hover, .map-action-btn:hover, .toggle-btn:hover {
+      background: #34383d;
+      border-color: rgba(215, 166, 74, 0.68);
+      color: #f0c36f;
+      box-shadow: none;
+    }
+    .btn-primary, .btn-neon {
+      background: rgba(215, 166, 74, 0.13);
+      border-color: rgba(215, 166, 74, 0.58);
+      color: #e8bd70;
+      box-shadow: none;
+    }
+    .btn-primary:hover, .btn-neon:hover {
+      background: #d7a64a;
+      border-color: #d7a64a;
+      color: #1d2023;
+      box-shadow: none;
+    }
+    .btn-ok {
+      background: rgba(142, 174, 154, 0.1);
+      border-color: rgba(142, 174, 154, 0.38);
+      color: #a9c5b2;
+    }
+    .btn-violet {
+      background: rgba(182, 162, 204, 0.1);
+      border-color: rgba(182, 162, 204, 0.35);
+      color: #c4b5d5;
+    }
+    .btn-danger {
+      background: rgba(216, 121, 112, 0.09);
+      border-color: rgba(216, 121, 112, 0.4);
+      color: #e18b82;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      background: #1d2023;
+      color: #ecece8;
+      border: 1px solid rgba(176, 183, 190, 0.2);
+      border-radius: 6px;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+      border-color: rgba(215, 166, 74, 0.82);
+      box-shadow: 0 0 0 2px rgba(215, 166, 74, 0.1);
+    }
+    input[type="checkbox"] { accent-color: #d7a64a; }
+
+    .diag-card, .layer-item {
+      background: #25292d;
+      border: 1px solid rgba(176, 183, 190, 0.13);
+      border-radius: 6px;
+      box-shadow: none;
+    }
+    .diag-row { border-bottom-color: rgba(176, 183, 190, 0.1); }
+    .diag-val, .layer-len, .hud, .hud-box,
+    .diag-card, input, select, textarea,
+    .coordinate, .coords, .value, .metric, .distance,
+    .route-distance, .status-value {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .diag-val, .layer-len {
+      font-family: "Consolas", "SFMono-Regular", "Roboto Mono", monospace;
+      letter-spacing: 0.01em;
+    }
+    .diag-val.ok, .layer-len { color: #a8c4b1; text-shadow: none; }
+
+    .toggle-btn { color: #dfb15d; }
+    .map-action-btn { color: #d9ad5b; }
+    .map-action-btn.gps-active {
+      background: rgba(142, 174, 154, 0.14);
+      border-color: #8eae9a;
+      color: #a9c5b2;
+      box-shadow: none;
+    }
+    .map-action-btn.gps-searching {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .hud-box {
+      background: rgba(29, 32, 35, 0.96);
+      border: 1px solid rgba(176, 183, 190, 0.2);
+      border-radius: 7px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .diag-hint, .field label, .diag-label { color: #a3a8ad; }
+    ::-webkit-scrollbar-thumb { background: rgba(215, 166, 74, 0.28); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(215, 166, 74, 0.48); }
+
+    /* Leaflet controls match the matte graphite workspace. */
+    .leaflet-bar a, .leaflet-control-layers,
+    .leaflet-control-scale-line {
+      background: #292d31 !important;
+      color: #e1e2df !important;
+      border-color: rgba(176, 183, 190, 0.2) !important;
+    }
+    .leaflet-bar a:hover { background: #383d42 !important; color: #e8bd70 !important; }
+    .leaflet-control-attribution {
+      background: rgba(29, 32, 35, 0.78) !important;
+      color: #aeb3b7 !important;
+    }
+    .leaflet-control-attribution a { color: #d9ad5b !important; }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        background: rgba(29, 32, 35, 0.985);
+        border-color: rgba(176, 183, 190, 0.18);
+      }
+    }
+
   </style>
 </head>
 <body>
