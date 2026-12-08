@@ -1150,12 +1150,15 @@
       </div>
 
       <div class="section-export">
-        <div class="section-title">3. Экспорт снимка (А4, штамп 55 мм)</div>
+        <div class="section-title">3. Экспорт снимка (А4 / А3, штамп 55 мм)</div>
         <div class="field" style="margin-bottom:8px;">
           <select id="planExportFormat">
             <option value="a4_auto" selected>А4 Авто (под штамп 55 мм)</option>
             <option value="a4_portrait">А4 Книжная (185×232 мм над штампом)</option>
             <option value="a4_landscape">А4 Альбомная (штамп 185×55 справа внизу)</option>
+            <option value="a3_auto">А3 Авто (под штамп 55 мм)</option>
+            <option value="a3_portrait">А3 Книжная (272×355 мм над штампом)</option>
+            <option value="a3_landscape">А3 Альбомная (395×232 мм над штампом)</option>
           </select>
         </div>
         <button class="btn btn-neon btn-export-main" id="btnCopyImg">📷 Скопировать как картинку (+50 м)</button>
@@ -1250,6 +1253,9 @@
             <option value="a4_auto" selected>А4 Авто (под штамп 55 мм)</option>
             <option value="a4_portrait">А4 Книжная (185×232 мм над штампом)</option>
             <option value="a4_landscape">А4 Альбомная (штамп 185×55 справа внизу)</option>
+            <option value="a3_auto">А3 Авто (под штамп 55 мм)</option>
+            <option value="a3_portrait">А3 Книжная (272×355 мм над штампом)</option>
+            <option value="a3_landscape">А3 Альбомная (395×232 мм над штампом)</option>
           </select>
         </div>
         <button class="btn btn-neon btn-export-main" id="btnCopyDeliveryImg">📷 Скопировать маршрут как картинку</button>
@@ -1336,6 +1342,9 @@
             <option value="a4_auto" selected>А4 Авто (под штамп 55 мм)</option>
             <option value="a4_portrait">А4 Книжная (185×232 мм над штампом)</option>
             <option value="a4_landscape">А4 Альбомная (штамп 185×55 справа внизу)</option>
+            <option value="a3_auto">А3 Авто (под штамп 55 мм)</option>
+            <option value="a3_portrait">А3 Книжная (272×355 мм над штампом)</option>
+            <option value="a3_landscape">А3 Альбомная (395×232 мм над штампом)</option>
           </select>
         </div>
         <button class="btn btn-neon btn-export-main" id="btnCopyResImg">📷 Скопировать маршрут как картинку</button>
@@ -2788,7 +2797,7 @@
     ctx.closePath();
   }
 
-  // Общая функция экспорта маршрута под формат А4 с учётом ГОСТ-штампа 55 мм
+  // Общая функция экспорта маршрута под формат А4/А3 с учётом ГОСТ-штампа 55 мм
   async function exportRouteImage({ btn, routeCoords, startLatLng, endLatLng, badgeLatLng, roundedKm, startText, endText, filePrefix, formatMode = 'a4_auto' }) {
     if (!routeCoords.length || !startLatLng || !endLatLng) {
       showToast('Сначала постройте маршрут', true);
@@ -2797,7 +2806,7 @@
 
     const origText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '⏳ Рендеринг маршрута (А4)...';
+    btn.textContent = `⏳ Рендеринг маршрута (${formatMode.startsWith('a3_') ? 'А3' : 'А4'})...`;
 
     try {
       let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
@@ -2866,44 +2875,49 @@
       const contentCx = (boxMinX + boxMaxX) / 2;
       const contentCy = (boxMinY + boxMaxY) / 2;
 
-      // 2. Выбор ориентации листа А4 (ГОСТ: поля 20 мм слева, по 5 мм сверху/справа/снизу, штамп 185×55 мм)
+      // 2. Выбор ориентации листа (ГОСТ: поля 20 мм слева, по 5 мм сверху/справа/снизу, штамп 185×55 мм)
+      const isA3 = formatMode.startsWith('a3_');
       let isLandscape = false;
-      if (formatMode === 'a4_landscape') isLandscape = true;
-      else if (formatMode === 'a4_portrait') isLandscape = false;
+      if (formatMode.endsWith('_landscape')) isLandscape = true;
+      else if (formatMode.endsWith('_portrait')) isLandscape = false;
       else isLandscape = contentW > contentH * 1.15;
 
       let pxW, pxH, orientLabel;
       if (!isLandscape) {
-        // А4 Книжная: рабочая зона над штампом 185 × 232 мм (287 - 55 = 232 мм)
-        const targetRatio = 185.0 / 232.0;
+        // Книжная: рабочая зона над штампом 185×232 мм для А4 или 272×355 мм для А3
+        const targetW = isA3 ? 272.0 : 185.0;
+        const targetH = isA3 ? 355.0 : 232.0;
+        const targetRatio = targetW / targetH;
         let finalW = contentW, finalH = contentH;
         if (finalW / finalH > targetRatio) finalH = finalW / targetRatio;
         else finalW = finalH * targetRatio;
-        pxW = Math.max(Math.ceil(finalW), 450);
+        pxW = Math.max(Math.ceil(finalW), isA3 ? 660 : 450);
         pxH = Math.ceil(pxW / targetRatio);
         nw = [contentCx - pxW / 2, contentCy - pxH / 2];
         se = [contentCx + pxW / 2, contentCy + pxH / 2];
-        orientLabel = 'А4 Книжная (185×232 мм)';
+        orientLabel = `${isA3 ? 'А3' : 'А4'} Книжная (${targetW}×${targetH} мм над штампом)`;
       } else {
-        // А4 Альбомная: внутреннее поле рамки 272 × 200 мм, штамп 185 × 55 мм в правом нижнем углу
-        const frameRatio = 272.0 / 200.0;
-        const safeTopFrac = 145.0 / 200.0;  // 145 мм над штампом (200 - 55)
-        const safeLeftFrac = 87.0 / 272.0;  // 87 мм слева от штампа (272 - 185)
+        // Альбомная: А4 — рамка 272×200 мм, А3 — рамка 395×287 мм; штамп 185×55 мм справа внизу
+        const frameW = isA3 ? 395.0 : 272.0;
+        const frameH = isA3 ? 287.0 : 200.0;
+        const safeTop = frameH - 55.0;
+        const safeLeft = frameW - 185.0;
+        const frameRatio = frameW / frameH;
+        const safeTopFrac = safeTop / frameH;
+        const safeLeftFrac = safeLeft / frameW;
 
-        // Вписываем контент в верхнюю зону (272 × 145 мм), чтобы нижние 55 мм оставались свободными под штамп
         let finalW = contentW;
         let finalH = Math.max(contentH / safeTopFrac, finalW / frameRatio);
         finalW = finalH * frameRatio;
 
-        pxW = Math.max(Math.ceil(finalW), 620);
+        pxW = Math.max(Math.ceil(finalW), isA3 ? 900 : 620);
         pxH = Math.ceil(pxW / frameRatio);
 
-        // Центрируем контент в верхней безопасной зоне (0 .. safeTopFrac * pxH), а по X слегка смещаем влево от штампа
         const safeCenterY = (pxH * safeTopFrac) / 2;
         const safeCenterX = pxW * (0.5 - (1 - safeLeftFrac) * 0.08);
         nw = [contentCx - safeCenterX, contentCy - safeCenterY];
         se = [nw[0] + pxW, nw[1] + pxH];
-        orientLabel = 'А4 Альбомная (272×200 мм)';
+        orientLabel = `${isA3 ? 'А3' : 'А4'} Альбомная (${frameW}×${frameH} мм, штамп 185×55 справа внизу)`;
       }
 
       const canvas = document.createElement('canvas');
@@ -3027,7 +3041,7 @@
     }
   }
 
-  // Экспорт Вкладки 1 (Ситплан +50 м под формат А4 с учётом ГОСТ-штампа 55 мм)
+  // Экспорт Вкладки 1 (Ситплан +50 м под формат А4/А3 с учётом ГОСТ-штампа 55 мм)
   document.getElementById('btnCopyImg').addEventListener('click', async () => {
     const visibleGeoms = renderedGeometries.filter(g => layerStyles[g.layer] && layerStyles[g.layer].visible);
     if (!visibleGeoms.length) { showToast('Сначала загрузите трассу', true); return; }
@@ -3036,7 +3050,7 @@
     const formatMode = document.getElementById('planExportFormat').value;
     const origText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '⏳ Рендеринг снимка (А4)...';
+    btn.textContent = `⏳ Рендеринг снимка (${formatMode.startsWith('a3_') ? 'А3' : 'А4'})...`;
 
     try {
       let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
@@ -3098,42 +3112,49 @@
       const contentCx = (boxMinX + boxMaxX) / 2;
       const contentCy = (boxMinY + boxMaxY) / 2;
 
-      // 2. Выбор ориентации листа А4 (ГОСТ: поля 20 мм слева, по 5 мм сверху/справа/снизу, штамп 185×55 мм)
+      // 2. Выбор ориентации листа (ГОСТ: поля 20 мм слева, по 5 мм сверху/справа/снизу, штамп 185×55 мм)
+      const isA3 = formatMode.startsWith('a3_');
       let isLandscape = false;
-      if (formatMode === 'a4_landscape') isLandscape = true;
-      else if (formatMode === 'a4_portrait') isLandscape = false;
+      if (formatMode.endsWith('_landscape')) isLandscape = true;
+      else if (formatMode.endsWith('_portrait')) isLandscape = false;
       else isLandscape = contentW > contentH * 1.15;
 
       let pxW, pxH, orientLabel;
       if (!isLandscape) {
-        // А4 Книжная: рабочая зона над штампом 185 × 232 мм (287 - 55 = 232 мм)
-        const targetRatio = 185.0 / 232.0;
+        // Книжная: рабочая зона над штампом 185×232 мм для А4 или 272×355 мм для А3
+        const targetW = isA3 ? 272.0 : 185.0;
+        const targetH = isA3 ? 355.0 : 232.0;
+        const targetRatio = targetW / targetH;
         let finalW = contentW, finalH = contentH;
         if (finalW / finalH > targetRatio) finalH = finalW / targetRatio;
         else finalW = finalH * targetRatio;
-        pxW = Math.max(Math.ceil(finalW), 450);
+        pxW = Math.max(Math.ceil(finalW), isA3 ? 660 : 450);
         pxH = Math.ceil(pxW / targetRatio);
         nw = [contentCx - pxW / 2, contentCy - pxH / 2];
         se = [contentCx + pxW / 2, contentCy + pxH / 2];
-        orientLabel = 'А4 Книжная (185×232 мм)';
+        orientLabel = `${isA3 ? 'А3' : 'А4'} Книжная (${targetW}×${targetH} мм над штампом)`;
       } else {
-        // А4 Альбомная: внутреннее поле рамки 272 × 200 мм, штамп 185 × 55 мм в правом нижнем углу
-        const frameRatio = 272.0 / 200.0;
-        const safeTopFrac = 145.0 / 200.0;  // 145 мм над штампом (200 - 55)
-        const safeLeftFrac = 87.0 / 272.0;  // 87 мм слева от штампа (272 - 185)
+        // Альбомная: А4 — рамка 272×200 мм, А3 — рамка 395×287 мм; штамп 185×55 мм справа внизу
+        const frameW = isA3 ? 395.0 : 272.0;
+        const frameH = isA3 ? 287.0 : 200.0;
+        const safeTop = frameH - 55.0;
+        const safeLeft = frameW - 185.0;
+        const frameRatio = frameW / frameH;
+        const safeTopFrac = safeTop / frameH;
+        const safeLeftFrac = safeLeft / frameW;
 
         let finalW = contentW;
         let finalH = Math.max(contentH / safeTopFrac, finalW / frameRatio);
         finalW = finalH * frameRatio;
 
-        pxW = Math.max(Math.ceil(finalW), 620);
+        pxW = Math.max(Math.ceil(finalW), isA3 ? 900 : 620);
         pxH = Math.ceil(pxW / frameRatio);
 
         const safeCenterY = (pxH * safeTopFrac) / 2;
         const safeCenterX = pxW * (0.5 - (1 - safeLeftFrac) * 0.08);
         nw = [contentCx - safeCenterX, contentCy - safeCenterY];
         se = [nw[0] + pxW, nw[1] + pxH];
-        orientLabel = 'А4 Альбомная (272×200 мм)';
+        orientLabel = `${isA3 ? 'А3' : 'А4'} Альбомная (${frameW}×${frameH} мм, штамп 185×55 справа внизу)`;
       }
 
       const canvas = document.createElement('canvas');
