@@ -1470,7 +1470,7 @@
     const value = document.getElementById('mleaderEditText').value;
     ent.label = value;
     geomObj.label = value;
-    const textHtml = escapeHtml(value || 'Выноска').replace(/\\n/g, '<br>');
+    const textHtml = escapeHtml(value || 'Выноска').replace(/\n/g, '<br>');
     marker.setIcon(L.divIcon({
       className: 'mleader-icon',
       html: `<div class="mleader-box" style="border-color:${entColor}; color:${entColor}" title="Двойной щелчок — редактировать; перетащите — переместить">${textHtml}</div>`,
