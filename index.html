@@ -2319,11 +2319,12 @@
             }
           });
         });
-        // Полную перерисовку выполняем только после завершения выбора цвета.
-        col.addEventListener('change', () => {
-          st.color = col.value;
-          st.override = true;
-          renderAll(false);
+        // Обновляем данные экспорта без пересоздания input[type=color]:
+        // событие change тоже может сработать до закрытия системной палитры.
+        col.addEventListener('input', () => {
+          renderedGeometries.forEach(g => {
+            if (g.layer === lname) g.color = st.color;
+          });
         });
         listEl.appendChild(row);
       });
