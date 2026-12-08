@@ -1138,10 +1138,7 @@
           <input type="file" id="fileInput" accept=".dxf,.txt" />
         </div>
         <button class="btn btn-violet btn-full" id="btnPasteCad">📋 Вставить из AutoCAD (C2M / Ctrl+V)</button>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btnDemo">Демо (mif mid.dxf)</button>
-          <button class="btn btn-ok" id="btnRef">Проверить эталон</button>
-        </div>
+        <button class="btn btn-primary btn-full" id="btnDemo">Демо (mif mid.dxf)</button>
         <button class="btn btn-danger btn-full" id="btnClearPlan">🗑 Очистить план</button>
       </div>
 
@@ -3428,14 +3425,6 @@
     resBadgeLatLng = null;
     renderAll(false);
     showToast('План очищен');
-  });
-
-  document.getElementById('btnRef').addEventListener('click', () => {
-    const wgs = mskToWgs84(1313477.9359, 480899.2898, 'msk16_z1');
-    if (refMarker) { map.removeLayer(refMarker); refMarker = null; }
-    if (isMobileView()) setSidebarCollapsed(true);
-    map.setView(wgs, 19);
-    showToast(`Эталон WGS-84: ${wgs[0].toFixed(6)}, ${wgs[1].toFixed(6)}`);
   });
 
   document.getElementById('btnExportCsv').addEventListener('click', () => {
