@@ -1173,7 +1173,6 @@
           <input type="file" id="fileInput" accept=".dxf,.txt" />
         </div>
         <button class="btn btn-violet btn-full" id="btnPasteCad">📋 Вставить из AutoCAD (C2M / Ctrl+V)</button>
-        <button class="btn btn-primary btn-full" id="btnDemo">Демо (mif mid.dxf)</button>
         <button class="btn btn-danger btn-full" id="btnClearPlan">🗑 Очистить план</button>
       </div>
 
@@ -3720,37 +3719,6 @@
       parsedEntities.forEach(ent => { delete ent.dragLatLng; });
       renderAll(false);
     });
-  });
-
-  document.getElementById('btnDemo').addEventListener('click', () => {
-    const demoEntities = [
-      {
-        type: 'POLYLINE', layer: '0', closed: false,
-        pts: [
-          [1313477.5538, 480900.8061], [1313465.8603, 480921.0238], [1313468.4896, 480922.5688],
-          [1313557.9774, 480912.9804], [1313647.4529, 480903.2779], [1313736.9809, 480894.0727],
-          [1313675.5719, 480800.8600], [1313698.2433, 480792.9854], [1313789.9896, 480761.1190],
-          [1313812.8463, 480753.7998], [1313811.8402, 480750.2143]
-        ]
-      },
-      {
-        type: 'POLYLINE', layer: '0', closed: false,
-        pts: [
-          [1313476.6881, 480900.3054], [1313464.3593, 480921.6210], [1313481.2253, 480939.0163],
-          [1313474.3454, 480951.3766], [1313461.7422, 480973.5455], [1313450.0659, 480993.9666],
-          [1313437.2879, 481016.1208], [1313424.0744, 481039.5190], [1313421.5292, 481043.9554],
-          [1313420.6518, 481044.5383]
-        ]
-      },
-      {
-        type: 'POLYGON', layer: '0', closed: true,
-        pts: [
-          [1313477.7875, 480901.8123], [1313480.0673, 480897.9325],
-          [1313478.0843, 480896.7673], [1313475.8045, 480900.6471]
-        ]
-      }
-    ];
-    finishAdd(addEntities(demoEntities, 'mif mid.dxf (демо)'), 'Демо-трасса');
   });
 
   // Единственный способ очистить план — эта кнопка
