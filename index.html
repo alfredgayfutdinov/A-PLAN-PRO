@@ -3628,7 +3628,7 @@
     try {
       const result = makeMifMidFromPlan();
       const dxf = makeDxfFromMifObjects(result.objects);
-      const base = transliterateExportName((currentFileName || 'Sitplan').replace(/\.[^.]+$/, ''));
+      const base = 'trassa';
       const zip = makeZipStore([
         { name: base + '.MIF', data: result.mif },
         { name: base + '.MID', data: result.mid },
@@ -3637,7 +3637,7 @@
       const url = URL.createObjectURL(zip);
       const a = document.createElement('a');
       a.href = url;
-      a.download = base + '_MID_MIF.zip';
+      a.download = base + '.zip';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       const skippedText = Object.keys(result.skipped).length
